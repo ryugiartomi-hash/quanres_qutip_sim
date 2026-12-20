@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 from matplotlib import animation
 import qutip as qt
 
-from quanres_qutip_sim_en import build_pore_model, pauli_prediction, solve, UNIT_FS
+from quanres_qutip_sim_en import build_pore_model, pauli_prediction, solve, UNIT_FS, PORE
 
 FPS = 20
 DPI = 110
@@ -98,8 +98,8 @@ def video_zeno(frames=160):
 
 
 def video_pore(npts=240):
-    eps_r, eps_o = 3.0, 2.5
-    g_o, g_r, kappa, T = 0.20, 0.08, 1.0, 1.0
+    eps_r, eps_o = PORE["eps_r"], PORE["eps_o"]      # same parameters as Fig. 2 (shared dict in quanres_qutip_sim_en.py)
+    g_o, g_r, kappa, T = PORE["g_o"], PORE["g_r"], PORE["kappa"], PORE["T"]
     scen = [(1.0, "no gradient ($T_o=T$)"), (0.8, "organic sink 20% colder"), (0.6, "organic sink much colder")]
     t = np.concatenate(([0.0], np.geomspace(0.05, 2e4, npts)))
     runs = []

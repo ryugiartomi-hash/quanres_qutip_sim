@@ -17,6 +17,9 @@ UNIT_FS = 21.8
 NFOCK = 2        # two Fock levels per vibrational mode is enough, n_thermal stays below ~0.1
 SAVE_PNG = True
 RESULTS = []
+# Fig. 2 pore model parameters, shared with quanres_qutip_video.py.
+# kappa/omega = 0.1; 4 g^2 / kappa gives gamma_org = 0.320, gamma_rock = 0.0256.
+PORE = dict(eps_r=3.0, eps_o=2.5, g_o=0.10, g_r=0.04, kappa=0.25, T=1.0)
 
 
 def solve(H, psi0, tlist, c_ops, e_ops):
@@ -112,8 +115,8 @@ def exp1_zeno():
     a.fill_between(gam, 1e-6, hbar_eV * gam / 20, color="tab:green", alpha=.25,
                    label=r"Zeno regime ($\Delta<0.1\,\hbar\gamma/2$)")
     a.axvspan(1e13, 1e14, color="gold", alpha=.35, label=r"$\gamma_{thermal}$ of Sec. VII")
-    a.plot([1e13, 1e14], [3.1, 3.1], "r_", ms=30)
-    a.annotate("upper bound Omega = E/hbar (E ~ 3.1 eV):\noutside the Zeno regime", (2e11, 3.1),
+    a.hlines(1.56, 1e11, 1e16, colors="r", lw=2)
+    a.annotate("upper bound Delta = E/2 ~ 1.6 eV (Omega <~ E/hbar, E ~ 3.1 eV):\noutside the Zeno regime", (2e11, 1.8),
                fontsize=8, color="r", va="bottom")
     a.set_ylim(1e-6, 10)
     a.set_xlabel(r"$\gamma$ [s$^{-1}$]")
@@ -194,8 +197,8 @@ def pauli_prediction(t, eps_r, eps_o, g_o, g_r, kappa, T, T_o):
 
 
 def exp2_heat_sink():
-    eps_r, eps_o = 3.0, 2.5      # rock slightly deeper, Si-O bonds are the stronger ones
-    g_o, g_r, kappa, T = 0.20, 0.08, 1.0, 1.0
+    eps_r, eps_o = PORE["eps_r"], PORE["eps_o"]      # rock slightly deeper, Si-O bonds are the stronger ones
+    g_o, g_r, kappa, T = PORE["g_o"], PORE["g_r"], PORE["kappa"], PORE["T"]
     scenarios = [(1.0, r"no gradient ($T_o=T$)", "tab:gray"),
                  (0.8, r"organic sink 20% colder ($T_o/T$=0.8)", "tab:orange"),
                  (0.6, r"organic sink colder ($T_o/T$=0.6)", "tab:red")]
@@ -223,7 +226,7 @@ def exp2_heat_sink():
         for k, (nm, c) in enumerate([("|0> precursor", "tab:blue"), ("|1> rock", "gray"), ("|2> organic (CHON)", "tab:red")]):
             a.semilogx(t[1:], P[k][1:], color=c, lw=2, label=nm)
             a.semilogx(t[1:], Pp[k][1:], "--", color=c, lw=1)
-        a.set_title(label, fontsize=10)
+        a.set_title("(%s) %s" % ("ABC"[i], label), fontsize=10)
         a.set_xlabel(r"time [$\hbar/k_BT$ = 21.8 fs]")
         a.set_ylim(0, 1.02)
         a.grid(alpha=.3)
@@ -252,7 +255,7 @@ def exp2_heat_sink():
     im = a.pcolormesh(DE, TAU, SS, cmap="RdBu_r", vmin=0, vmax=1, shading="auto")
     a.contour(DE, TAU, SS, levels=[0.5], colors="k", linewidths=1.5)
     for (To, *_), Sf in zip(store, S_final):
-        a.scatter([eps_o - eps_r], [To], c=[Sf], cmap="RdBu_r", vmin=0, vmax=1, s=140, edgecolors="k", zorder=5)
+        a.scatter([eps_o - eps_r], [To], facecolors=[plt.get_cmap("RdBu_r")(Sf)], s=140, edgecolors="k", linewidths=1.5, zorder=5)
     a.set_xlabel(r"$\varepsilon_{org}-\varepsilon_{rock}$ [$k_BT$]")
     a.set_ylabel(r"$T_o/T$ (organic sink temperature)")
     a.set_title(r"(E) Analytic $S_{ss}$ (Sec. VI), circles are QuTiP" "\n" r"black line: S=0.5, i.e. $A=\varepsilon_{rock}-\varepsilon_{org}$", fontsize=9)
@@ -266,7 +269,7 @@ def exp2_heat_sink():
             r"Final $S$ at t = 2$\times10^4$:", "  T_o/T   QuTiP   rate eq.   Gibbs"]
     for (To, *_), s1, s2, s3 in zip(store, S_final, S_pauli_final, S_ss):
         rows.append("   %.1f    %.3f    %.3f     %.3f" % (To, s1, s2, s3))
-    rows += ["", "The QuTiP vs Gibbs gap at large gradient comes from", "finite coupling (g/kappa ~ 0.1-0.2) and non-secular", "corrections, not from the rate picture itself."]
+    rows += ["", "Residual QuTiP-Gibbs gap is controlled by kappa/omega", "(local-dissipator regime), not by g/kappa: tested gap", "0.083 / 0.010 / 0.003 at kappa/omega = 0.4 / 0.1 / 0.04", "with sink rates held fixed."]
     a.text(0.0, 1.0, "\n".join(rows), va="top", fontsize=9, family="monospace")
     fig.suptitle("Fig. 2 - Sec. VI: vibrational heat sink, kinetic vs equilibrium selection, colder organic sink", fontweight="bold")
     fig.tight_layout()
@@ -324,7 +327,9 @@ def exp3_size_and_transport():
     for g_s, st in [(1e13, "-"), (1e14, ":")]:
         a2.semilogy(Nline, 1e15 / (2 * Nline * g_s), "g" + st, label=r"$T_2$ ($\gamma$=%.0e s$^{-1}$)" % g_s)
     a2.set_ylabel(r"$T_2=1/(2N\gamma)$ [fs]", color="g")
-    a.set_title(r"(B) Decoherence grows $\propto N$ (supports small modules, Sec. IV.C)")
+    a.set_title(r"(B) Decoherence rate $\propto N$ (Sec. IV.C)", fontsize=11)
+    a.set_ylim(0.3, 3.2)
+    a2.set_ylim(0.1, 100)
     a.legend(loc="upper left", fontsize=8)
     a2.legend(loc="lower right", fontsize=7)
     dev = max(abs(r / (2 * N * gam) - 1) for r, N in zip(rates, Ns))
@@ -351,10 +356,10 @@ def exp3_size_and_transport():
     a.axhline(eff0, color="gray", ls="--", label="no dephasing (localized)")
     kmax = int(np.argmax(eff))
     a.plot(gp[kmax], eff[kmax], "r*", ms=16, label=r"optimum $\gamma_\phi\approx$ %.2g" % gp[kmax])
-    a.axvspan(10, 400, color="tab:green", alpha=.15, label=r"Zeno regime ($\gamma_\phi\gg J$)")
-    a.set_xlabel(r"dephasing rate $\gamma_\phi$ [$J$]")
+    a.axvspan(10, 10 ** 2.5, color="tab:green", alpha=.15, label=r"Zeno regime ($\gamma_\phi\gg J$)")
+    a.set_xlabel(r"dephasing rate $\gamma_\phi$ [$J$] (inter-site coherence decay rate)")
     a.set_ylabel("assembly efficiency (trap population)")
-    a.set_title("(C) Efficiency vs dephasing: optimum in the middle (prediction d)")
+    a.set_title("(C) Efficiency vs dephasing (prediction d)", fontsize=11)
     a.legend(fontsize=7.5)
     a.grid(alpha=.3)
     check("Sec. IX (d): efficiency is non-monotonic in dephasing",
