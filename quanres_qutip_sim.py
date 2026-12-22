@@ -84,7 +84,7 @@ def exp1_zeno():
         z = np.array(solve(H, psi0, t, [np.sqrt(g) * sz], [Z]).expect[0])
         a.plot(Geff * t, -z, color=col, lw=2, label=r"QuTiP, $\gamma/\Omega$=%g" % r)
     x = np.linspace(0, 4, 100)
-    a.plot(x, np.exp(-x), "k--", lw=1.5, label=r"$e^{-\Gamma_{eff}t}$ (Sec. V)")
+    a.plot(x, np.exp(-x), "k--", lw=1.5, label=r"$e^{-\Gamma_{eff}t}$")
     a.set_xlabel(r"$\Gamma_{eff}\,t$")
     a.set_ylabel(r"$Z(t)/Z(0)$")
     a.set_title(r"(A) Zeno regime $\gamma\gg\Omega$: all curves collapse onto one exponential")
@@ -112,7 +112,6 @@ def exp1_zeno():
     a.loglog(ratios, Om ** 2 / (2 * ratios * Om), "k--", label=r"$\Gamma_{eff}=\Omega^2/2\gamma$")
     a.loglog(ratios, [exact(r * Om) for r in ratios], "-", color="tab:green", lw=1,
              label=r"exact $\gamma-\sqrt{\gamma^2-\Omega^2}$")
-    a.axvspan(2.1e-3, 2.1e-2, color="gold", alpha=.35, label=r"Sec. VII estimate, $\gamma/\Omega\approx 2\times10^{-3}$-$2\times10^{-2}$")
     a.axvline(1, color="gray", ls=":")
     a.set_xlabel(r"$\gamma/\Omega$")
     a.set_ylabel(r"slowest decay rate / $\Omega$")
@@ -146,7 +145,7 @@ def exp1_zeno():
     a.set_title(r"(D) Distinct binding, coupling, and dephasing scales")
     a.legend(fontsize=6.7, loc="lower right")
     a.grid(alpha=.3, which="both")
-    fig.suptitle("Fig. 1 - Sec. V and VII: quantum Zeno suppression in the two-level module", fontweight="bold")
+    fig.suptitle("Fig. 1 - Quantum Zeno suppression in the two-level module", fontweight="bold")
     fig.tight_layout()
     if SAVE_PNG:
         fig.savefig("quanres_fig1_zeno.png", dpi=150)
@@ -280,7 +279,7 @@ def exp2_heat_sink():
         a.scatter([eps_o - eps_r], [To], facecolors=[plt.get_cmap("RdBu_r")(Sf)], s=140, edgecolors="k", linewidths=1.5, zorder=5)
     a.set_xlabel(r"$\varepsilon_{org}-\varepsilon_{rock}$ [$k_BT$]")
     a.set_ylabel(r"$T_o/T$ (organic sink temperature)")
-    a.set_title(r"(E) Analytic $S_{ss}$ (Sec. VI), circles are QuTiP" "\n" r"black line: S=0.5, i.e. $A=\varepsilon_{rock}-\varepsilon_{org}$", fontsize=9)
+    a.set_title(r"(E) Analytic $S_{ss}$, circles are QuTiP" "\n" r"black line: S=0.5", fontsize=9)
     fig.colorbar(im, ax=a, label=r"$S_{ss}$")
 
     a = fig.add_subplot(gs[1, 2])
@@ -293,7 +292,7 @@ def exp2_heat_sink():
         rows.append("   %.1f    %.3f    %.3f     %.3f" % (To, s1, s2, s3))
     rows += ["", "Residual QuTiP-Gibbs gap is controlled by kappa/omega", "(local-dissipator regime), not by g/kappa: tested gap", "0.083 / 0.010 / 0.003 at kappa/omega = 0.4 / 0.1 / 0.04", "with sink rates held fixed."]
     a.text(0.0, 1.0, "\n".join(rows), va="top", fontsize=9, family="monospace")
-    fig.suptitle("Fig. 2 - Sec. VI: vibrational heat sink, kinetic vs equilibrium selection, colder organic sink", fontweight="bold")
+    fig.suptitle("Fig. 2 - Vibrational heat sink, kinetic vs equilibrium selection, colder organic sink", fontweight="bold")
     fig.tight_layout()
     if SAVE_PNG:
         fig.savefig("quanres_fig2_heatsink.png", dpi=150)
@@ -349,7 +348,7 @@ def exp3_size_and_transport():
     for g_s, st in [(1e13, "-"), (1e14, ":")]:
         a2.semilogy(Nline, 1e15 / (2 * Nline * g_s), "g" + st, label=r"$T_2$ ($\gamma$=%.0e s$^{-1}$)" % g_s)
     a2.set_ylabel(r"$T_2=1/(2N\gamma)$ [fs]", color="g")
-    a.set_title(r"(B) Decoherence rate $\propto N$ (Sec. IV.C)", fontsize=11)
+    a.set_title(r"(B) Decoherence rate $\propto N$", fontsize=11)
     a.set_ylim(0.3, 3.2)
     a2.set_ylim(0.1, 100)
     a.legend(loc="upper left", fontsize=8)
@@ -381,13 +380,13 @@ def exp3_size_and_transport():
     a.axvspan(10, 10 ** 2.5, color="tab:green", alpha=.15, label=r"Zeno regime ($\gamma_\phi\gg J$)")
     a.set_xlabel(r"dephasing rate $\gamma_\phi$ [$J$] (inter-site coherence decay rate)")
     a.set_ylabel("assembly efficiency (trap population)")
-    a.set_title("(C) Efficiency vs dephasing (prediction d)", fontsize=11)
+    a.set_title("(C) Efficiency vs dephasing", fontsize=11)
     a.legend(fontsize=7.5)
     a.grid(alpha=.3)
     check("Sec. IX (d): efficiency is non-monotonic in dephasing",
           0 < kmax < len(gp) - 1 and eff[kmax] > eff0 + 0.05 and eff[kmax] > eff[-1] + 0.2,
           "max %.3f at gamma_phi=%.2g; no dephasing %.3f; Zeno limit %.3f" % (eff[kmax], gp[kmax], eff0, eff[-1]))
-    fig.suptitle("Fig. 3 - Sec. IV.C, IV.E, IX: module size and the role of dephasing", fontweight="bold")
+    fig.suptitle("Fig. 3 - Module size and the role of dephasing", fontweight="bold")
     fig.tight_layout()
     if SAVE_PNG:
         fig.savefig("quanres_fig3_size_transport.png", dpi=150)
