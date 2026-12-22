@@ -1,17 +1,17 @@
 """
 Animated visualizations for Quantum Resolution, synchronized with
-quanres_qutip_sim_v2.py.
+quanres_qutip_sim.py.
 
-Keep this file in the same directory as quanres_qutip_sim_v2.py.
+Keep this file in the same directory as quanres_qutip_sim.py.
 The simulation models, parameters, solver, and rate-equation prediction are
-imported from that V2 module so the video does not silently use the older V1
+imported from that module so the video does not silently use the older V1
 parameter set.
 
 Outputs:
-  quanres_video_zeno.mp4/.gif
-  quanres_video_pore.mp4/.gif
-  quanres_video_transport.mp4/.gif
-  quanres_video_robustness.mp4/.gif
+  quanres_video1_zeno.mp4/.gif
+  quanres_video2_pore.mp4/.gif
+  quanres_video3_transport.mp4/.gif
+  quanres_video4_robustness.mp4/.gif
 
 MP4 is used when ffmpeg is available; otherwise GIF is used.
 The diagrams are bookkeeping visualizations, not spatial maps.
@@ -293,6 +293,9 @@ def video_robustness(npts=180):
         ("Weaker trap", dict(Gtrap=.1)),
         ("Stronger loss", dict(Gloss=.1)),
         ("Reversed disorder", dict(E=(-1.0, .5, 1.5))),
+        # Symmetry check, not an independent variant: E' = 0.5 - E (sign flip
+        # plus uniform shift) leaves all site populations unchanged, so this
+        # curve coincides exactly with "Default". Expected, not a bug.
         ("J = 2", dict(J=2.0)),
     ]
     data = []
@@ -330,7 +333,7 @@ if __name__ == "__main__":
     print("Quantum Resolution video")
     print("QuTiP", getattr(qt, "__version__", "?"),
           "| NFOCK =", NFOCK, "| PORE =", PORE)
-    print("Using model definitions from quanres_qutip_sim_v2.py")
+    print("Using model definitions from quanres_qutip_sim.py")
     video_zeno()
     video_pore()
     video_transport()

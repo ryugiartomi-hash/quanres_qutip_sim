@@ -524,7 +524,8 @@ def exp4_robustness():
         ("default", dict()),
         ("weaker trap 0.1", dict(Gtrap=0.1)),
         ("stronger loss 0.1", dict(Gloss=0.1)),
-        ("E=(-1,0.5,1.5)", dict(E=(-1.0, 0.5, 1.5))),
+        ("E=(-1,0.5,1.5)", dict(E=(-1.0, 0.5, 1.5))),         # Symmetry check, not an independent variant: E' = 0.5 - E gives the
+        # same efficiency as "default" (cf. Table II). Expected, not a bug.
         ("J=2", dict(J=2.0)),
     ]
     sensitivity = {}
