@@ -59,7 +59,7 @@ The script also prints the results of 19 internal consistency checks to the cons
 Ensure `quanres_qutip_sim.py` is in the same directory, then run:
 
 ```bash
-python quanres_qutip_video-1.py
+python quanres_qutip_video.py
 ```
 
 This renders four dynamical animations:
