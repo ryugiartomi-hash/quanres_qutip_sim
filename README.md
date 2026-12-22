@@ -100,6 +100,24 @@ Figure 4 presents two complementary robustness assessments:
 * **Panel A:** Maximum absolute analytical-versus-QuTiP selectivity gap across the parameter grid, highlighting the region where the discrepancy remains small.
 * **Panel B:** ENAQT trapping-efficiency sensitivity across five parameter variants and an ordered (no-disorder) control.
 
+## ENAQT Method Validation
+
+The repository includes `enaqt_method_validation.py`, a standalone utility for comparing the original time-propagation method with the integrated transient-Liouvillian formulation.
+
+Run the default validation:
+
+```bash
+python enaqt_method_validation.py
+```
+
+For an extended comparison across the full ENAQT parameter grid:
+
+```bash
+python enaqt_method_validation.py --full-grid
+```
+
+The utility reports differences in trapping and loss probabilities, checks probability conservation, and exports the results to enaqt_validation_results.csv.
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
